@@ -16,13 +16,13 @@ const SOURCES: [string, string, string][] = [
 ];
 
 export const About = () => <>
-  <Head title="Privacy and sources">No account, no cookies, no tracking.</Head>
+  <Head title="Privacy and sources">No account, no ads, and your plans stay with you.</Head>
   <div className="cols about">
     <div>
       <Card title="What stays on your device"><p>Your places, your plan, your diary, your alerts, your options and the last forecasts. We never receive them. To remove them, clear the data of this website in your browser.</p></Card>
       <Card title="What is sent"><p>To get your weather, your browser asks the services on this page directly. They receive the position of the town, and like any website they can see your internet address.</p><p>If you type a town or a postcode, it goes to the service that looks it up. A town in a question is looked up the same way. The rest of the question stays here.</p></Card>
       <Card title="Your location"><p>It is only used when you tap “Use my location” and your browser asks you. It is rounded to about one kilometre before it is sent anywhere.</p></Card>
-      <Card title="Who runs the servers"><p>Cloudflare delivers this website, and handles your internet address to do that and to keep it safe.</p>{CONTACT && <p>Questions about privacy: <a className="link" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>}</Card>
+      <Card title="Who runs the servers"><p>Cloudflare delivers this website, and handles your internet address to do that. It counts visits for us, so we know how many people come, and checks that visitors are people and not robots. For that check it may set a cookie.</p>{CONTACT && <p>Questions about privacy: <a className="link" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>}</Card>
     </div>
     <div>
       <Card title="Where the readings come from"><ul>{SOURCES.map(([what, who, url]) => <li key={who}><small>{what}</small><a className="link" href={url}>{who}</a></li>)}</ul></Card>

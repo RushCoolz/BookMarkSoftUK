@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Bell, CalendarClock, ChevronDown, HeartPulse, LucideIcon, MapPin, MapPinned, MoonStar, Settings2, Smartphone, Sun, WifiOff } from 'lucide-react';
+import { Bell, CalendarClock, ChevronDown, HeartPulse, Hourglass, LucideIcon, MapPin, MapPinned, MoonStar, Settings2, Smartphone, Sun, WifiOff } from 'lucide-react';
 import { CustomWeatherRule, LocationData, SpeedUnit, TempUnit, WeatherData } from './types/weather';
-import { DEFAULT_LOCATION, fetchFullWeather, reverseGeocode } from './services/weatherService';
+import { Busy, DEFAULT_LOCATION, fetchFullWeather, reverseGeocode } from './services/weatherService';
 import { at, deg, nextRain, warnings } from './weather/plain';
 import { Roll, Scene, still } from './weather/live';
 import { hourAs } from './weather/plan';
@@ -42,7 +42,7 @@ const isDark = () => document.documentElement.classList.contains('dark');
 
 export default function App() {
   const [place, setPlace] = useState<LocationData>(() => { try { return JSON.parse(stored('aether_saved_loc')!) ?? DEFAULT_LOCATION; } catch { return DEFAULT_LOCATION; } });
-  const [weather, setWeather] = useState<WeatherData | null>(() => kept(place)), [failed, setFailed] = useState(false), [hour, setHour] = useState(0), [page, setPage] = useState(fromHash);
+  const [weather, setWeather] = useState<WeatherData | null>(() => kept(place)), [failed, setFailed] = useState<false | 'busy' | 'line'>(false), [hour, setHour] = useState(0), [page, setPage] = useState(fromHash);
   const [unit, setUnit] = useState<TempUnit>(() => (stored('aether_temp_unit') === 'fahrenheit' ? 'fahrenheit' : 'celsius')), [wind, setWind] = useState<SpeedUnit>(() => { const v = stored('aether_speed_unit'); return v === 'kmh' || v === 'ms' ? v : 'mph'; });
   const [dark, setDark] = useState(isDark), [finding, setFinding] = useState(false), [calm, setCalm] = useState(false), asked = useRef(0), [asking, setAsking] = useState(false), [saves, setSaves] = useState(0);
   useEffect(() => { const f = () => setSaves((n) => n + 1); addEventListener('saved', f); return () => removeEventListener('saved', f); }, []);
@@ -50,7 +50,7 @@ export default function App() {
   const load = useCallback((l: LocationData) => {
     const mine = ++asked.current;
     setFailed(false);
-    fetchFullWeather(l).then((w) => { keep(w); if (mine === asked.current) { setWeather(w); store('aether_saved_loc', JSON.stringify(l)); } }, () => { if (mine === asked.current) setFailed(true); });
+    fetchFullWeather(l).then((w) => { keep(w); if (mine === asked.current) { setWeather(w); store('aether_saved_loc', JSON.stringify(l)); } }, (e) => { if (mine === asked.current) setFailed(e instanceof Busy ? 'busy' : 'line'); });
   }, []);
   // What is kept on the device shows at once, and the new forecast takes its place when it arrives.
   const shown = useRef(place);
@@ -88,8 +88,8 @@ export default function App() {
       </header>
       {tab >= 0 && <nav className="inside" aria-label={TABS[tab][0]}><Pick key={tab} label={TABS[tab][0]} value={page} options={TABS[tab][2]} to={(id) => `#${id}`} /></nav>}
       <main key={page} aria-busy={!weather}>
-        {failed && here && <button type="button" className="offline" onClick={() => load(place)}><WifiOff /><span>No connection. This is the forecast from {since(weather!.lastUpdated)}.</span><b>Try again</b></button>}
-        {failed && !here && <section className="err"><p>The weather for {place.name} did not load. Check your connection, then try again.{weather && ` Below is still ${weather.location.name}.`}</p><button type="button" className="btn" onClick={() => load(place)}>Try again</button></section>}
+        {failed && here && <button type="button" className="offline" onClick={() => load(place)}>{failed === 'busy' ? <Hourglass /> : <WifiOff />}<span>{failed === 'busy' ? 'The weather service is busy.' : 'No connection.'} This is the forecast from {since(weather!.lastUpdated)}.</span><b>Try again</b></button>}
+        {failed && !here && <section className="err"><p>{failed === 'busy' ? 'The weather service is busy right now. Try again later.' : `The weather for ${place.name} did not load. Check your connection, then try again.`}{weather && ` Below is still ${weather.location.name}.`}</p><button type="button" className="btn" onClick={() => load(place)}>Try again</button></section>}
         {page === 'options' ? <><Head title="Options" /><Card>
           <div className="switch">Temperature<span style={{ marginLeft: 'auto' }}><Pick label="Temperature" value={unit} options={[['celsius', '°C'], ['fahrenheit', '°F']]} onPick={(v) => { setUnit(v); store('aether_temp_unit', v); }} /></span></div>
           <div className="switch">Wind<span style={{ marginLeft: 'auto' }}><Pick label="Wind" value={wind} options={[['mph', 'mph'], ['kmh', 'km/h'], ['ms', 'm/s']]} onPick={(v) => { setWind(v); store('aether_speed_unit', v); }} /></span></div>

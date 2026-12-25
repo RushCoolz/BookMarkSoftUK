@@ -25,7 +25,7 @@ export function Ask({ weather, close, show, choose, ...u }: Units & { weather: W
       if (!live) return;
       setWait(false);
       const a = w && answer(typed, w, u);
-      setReply(a ? { ...a, hour: undefined, town: l, why: `${[l.name, l.region].filter(Boolean).join(', ')}. ${a.why}` } : { say: l ? `The weather for ${l.name} did not load.` : `I do not know a place called ${town}.`, why: l ? 'Check your connection, then try again.' : 'Check the spelling, or try a bigger town nearby.', page: '' });
+      setReply(a ? { ...a, hour: undefined, town: l, why: `${[l.name, l.region].filter(Boolean).join(', ')}. ${a.why}` } : { say: l ? `The weather for ${l.name} did not load.` : `I do not know a place called ${town}.`, why: l ? 'Try again in a few minutes.' : 'Check the spelling, or try a bigger town nearby.', page: '' });
     }, 450);
     return () => { live = false; clearTimeout(t); };
   }, [typed, weather, u.unit, u.wind]);

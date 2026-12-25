@@ -245,6 +245,9 @@ export async function reverseGeocode(lat: number, lon: number): Promise<Location
 }
 
 // Fetch Full Comprehensive Weather Data
+/** The service answered, but has no room for this visitor right now. The connection is fine. */
+export class Busy extends Error {}
+
 export async function fetchFullWeather(location: LocationData): Promise<WeatherData> {
   const { latitude, longitude, timezone = 'auto' } = location;
 
@@ -253,10 +256,11 @@ export async function fetchFullWeather(location: LocationData): Promise<WeatherD
   const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,us_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen,mugwort_pollen,olive_pollen&timezone=${encodeURIComponent(timezone)}`;
 
   const [weatherRes, aqiRes] = await Promise.allSettled([
-    fetch(weatherUrl, { signal: AbortSignal.timeout(12000) }).then(r => r.json()),
+    fetch(weatherUrl, { signal: AbortSignal.timeout(12000) }).then(r => { if (r.status === 429 || r.status >= 500) throw new Busy(); return r.json(); }),
     fetch(aqiUrl, { signal: AbortSignal.timeout(8000) }).then(r => r.json())
   ]);
 
+  if (weatherRes.status === 'rejected' && weatherRes.reason instanceof Busy) throw weatherRes.reason;
   if (weatherRes.status !== 'fulfilled' || !weatherRes.value?.current) {
     throw new Error('Failed to retrieve forecast data.');
   }
