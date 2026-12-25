@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# BookMarkSoft Weather
 
-# Run and deploy your AI Studio app
+The next 24 hours are a washing line. It rises when it gets warmer, every third hour hangs what you would wear, and the wind swings it.
 
-This contains everything you need to run your app locally.
+```bash
+bun install
+```
 
-View your app in AI Studio: https://ai.studio/apps/d5ebfa31-bbd0-48ca-b6fc-a7a78eb0c470
+```bash
+bun run dev
+```
 
-## Run Locally
+```bash
+bun run build
+```
 
-**Prerequisites:**  Node.js
+No keys are needed. The forecast, air and waves come from Open-Meteo, earthquakes from USGS, events from NASA and the northern lights from NOAA. If a source does not answer, the page says so and never shows a made-up figure.
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `src/App.tsx`: the frame, the page addresses, search and options
+- `src/weather/pages/`: one file for each page
+- `src/weather/art.tsx`: every picture
+- `src/weather/look.css`: every colour and size
