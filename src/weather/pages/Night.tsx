@@ -3,6 +3,7 @@ import { Camera, Moon, Orbit, Sparkles, Sunrise, Sunset, Zap } from 'lucide-reac
 import { computeConstellationsForSky, computeSolarSystemState, METEOR_SHOWERS } from '../../services/astronomyEngine';
 import { MoonArt } from '../art';
 import { northernLights } from '../data';
+import { clamp } from '../live';
 import { at, clock, minutesOf, moon } from '../plain';
 import { isNight } from '../plan';
 import { Card, Head, PageProps, Pick, Row, Slide, useReading, useSize } from '../ui';
@@ -17,12 +18,15 @@ export function Night({ weather }: PageProps) {
   const dark = weather.hourly.filter((h) => h.time > day.sunset && h.time < next.sunrise && isNight(weather, h.time)), cloud = dark.length ? dark.reduce((s, h) => s + h.cloudCover, 0) / dark.length : weather.current.cloudCover, clear = dark.length ? dark.reduce((a, b) => (b.cloudCover < a.cloudCover ? b : a)) : null;
   const kp = useReading(northernLights, []), low = kp != null ? 66.5 - kp * 2.1 : 0, reach = Math.abs(lat) - low;
   const meteor = useMemo(() => METEOR_SHOWERS.map((s) => { const y = base.getUTCFullYear(); let t = Date.UTC(y, s.peakMonth - 1, s.peakDay); if (t < base.getTime() - 864e5) t = Date.UTC(y + 1, s.peakMonth - 1, s.peakDay); return { ...s, days: Math.max(0, Math.round((t - base.getTime()) / 864e5)) }; }).sort((a, b) => a.days - b.days)[0], [base]);
+  // High thin cloud catches the light after sunset. Low cloud hides it.
+  const dusk = weather.hourly.find((h) => h.time.slice(0, 13) === day.sunset.slice(0, 13)), low_ = dusk?.cloudCoverLow, mid = dusk?.cloudCoverMid ?? 0, top = dusk?.cloudCoverHigh ?? 0, glow = low_ == null ? null : dusk!.precipitation >= 0.1 ? 0.1 : clamp(0.42 + (top >= 20 && top <= 70 ? 0.34 : 0.08) + (mid >= 15 && mid <= 50 ? 0.18 : 0) - low_ * 0.007, 0.08, 1);
   return (
     <>
       <Head title="Night sky">{cloud < 35 ? 'Clear enough for stars tonight.' : cloud < 70 ? 'Some stars between the clouds tonight.' : 'Too cloudy for stars tonight.'}{clear && cloud >= 20 && clear.cloudCover < 60 && ` The clearest hour is ${at(clear.time)}.`}</Head>
       <div className="cols">
         <div>
           <div className="sky moon"><div><small>{m.name}</small><b>{m.lit}% lit</b><small>{m.toFull <= 0 ? 'Full tonight' : `Full in ${m.toFull === 1 ? 'a day' : `${m.toFull} days`}`}</small></div><MoonArt phase={m.phase} flip={lat < 0} /></div>
+          {glow !== null && <Card title="Sunset colours"><div className="dusk" aria-hidden="true" style={{ '--glow': glow } as React.CSSProperties}><i /></div><p className="say2">{glow >= 0.7 ? 'It could glow red and pink.' : glow >= 0.42 ? 'A warm orange evening.' : 'A pale one, cloud is in the way.'}</p><p className="note pad" style={{ paddingTop: 0 }}>Look west at {at(day.sunset)}, and stay ten minutes longer. An estimate from the cloud heights.</p></Card>}
           <Card title="Tonight">
             <Row icon={Sunset} title="Sunset" sub={`Fully dark from about ${clock(set + 92)}`} end={at(day.sunset)} />
             <Row icon={Camera} title="Golden light" sub={`For photos, until ${clock(set + 12)}`} end={clock(set - 50)} />

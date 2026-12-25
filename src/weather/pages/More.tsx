@@ -1,26 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, CalendarClock, CloudRain, Car, Gauge, Globe, Headphones, House, LucideIcon, MapPin, Moon, NotebookPen, Plus, Search, Settings2, Shirt, Sun, Trash2, TrendingUp, TriangleAlert, Trees, Wind } from 'lucide-react';
+import { Bell, CalendarClock, CloudRain, Car, Gauge, Globe, Headphones, House, MapPin, Moon, NotebookPen, Plus, Search, Shirt, Sun, Trash2, TrendingUp, TriangleAlert, Trees, Wind } from 'lucide-react';
 import { CustomWeatherRule, HourlyForecastItem, LocationData, WeatherData } from '../../types/weather';
 import { decodeWmoCode, POPULAR_LOCATIONS } from '../../services/weatherService';
 import { soundscape, SoundscapeChannelMix } from '../../services/soundscapeService';
 import { CityNow, cityNow, events, quakes } from '../data';
-import { at, clock, gap, sky, temp, warnings } from '../plain';
+import { heat } from '../live';
+import { at, clock, gap, mm, sky, speed, temp, warnings } from '../plain';
 import { dayWord } from '../plan';
-import { Card, Head, Missing, PageProps, Pick, PlaceField, Row, Sheet, skyIcon, Slide, useReading, useSaved } from '../ui';
+import { Card, Head, Icon, Missing, PageProps, Pick, PlaceField, Row, Sheet, skyIcon, Slide, useReading, useSaved } from '../ui';
 
-const GROUPS: [string, [string, LucideIcon, string, string][]][] = [
-  ['Every day', [['wardrobe', Shirt, 'What to wear', 'Clothes for any hour'], ['plan', CalendarClock, 'Plan your day', 'The best hour for what you do'], ['radar', CloudRain, 'Rain map', 'Where it falls, and the dry gaps'], ['commute', Car, 'Travel', 'Weather along your route']]],
-  ['Health and home', [['air-pollen', Wind, 'Air and pollen', 'Hay fever, dust and sunburn'], ['pressure', Gauge, 'Pressure', 'For headaches and sore joints'], ['microclimate', House, 'Home and garden', 'Washing, plants, solar panels'], ['outdoor', Trees, 'Going outside', 'Sport, picnics and the sea']]],
-  ['Watch and compare', [['alerts', Bell, 'Alerts', 'Warnings, and what you wait for'], ['places', MapPin, 'Your places', 'Compare towns side by side'], ['usual', TrendingUp, 'Compared with usual', 'This date in past years'], ['celestial', Moon, 'Night sky', 'Moon, stars and planets']]],
-  ['Something else', [['world', Globe, 'World events', 'Earthquakes, fires and storms'], ['notes', NotebookPen, 'Weather diary', 'What you saw outside'], ['sounds', Headphones, 'Weather sounds', 'Rain and wind to relax to'], ['options', Settings2, 'Options', 'Units, look and full screen']]],
+const GROUPS: [string, [string, Icon, string, string][]][] = [
+  ['Today', [['wardrobe', Shirt, 'What to wear', 'Clothes for any hour'], ['alerts', Bell, 'Alerts', 'Warnings, and what you wait for'], ['usual', TrendingUp, 'Past years', 'Is this normal for the date']]],
+  ['Map', [['radar', CloudRain, 'Rain and wind', 'Also cloud and warmth'], ['places', MapPin, 'Your places', 'Compare towns side by side'], ['world', Globe, 'World events', 'Earthquakes, fires and storms']]],
+  ['Plan', [['plan', CalendarClock, 'Your day', 'The best hour for what you do'], ['commute', Car, 'Travel', 'Weather along your route, and flying'], ['outdoor', Trees, 'Outside', 'Sport, picnics and the sea'], ['microclimate', House, 'Home', 'Washing, plants, solar panels']]],
+  ['Health', [['air-pollen', Wind, 'Air, pollen and sun', 'Hay fever, dust and sunburn'], ['pressure', Gauge, 'Headaches', 'Air pressure, sore joints']]],
+  ['Sky', [['celestial', Moon, 'Night sky', 'Moon, stars and planets'], ['notes', NotebookPen, 'Diary', 'What you saw outside'], ['sounds', Headphones, 'Sounds', 'Rain and wind to relax to']]],
 ];
+/** Every subject keeps its own colour. */
+const HUE: Record<string, string> = { 'wardrobe': '#e0379a', 'plan': 'var(--accent)', 'radar': 'var(--rain)', 'commute': '#e8301f', 'air-pollen': 'var(--wind)', 'pressure': '#8a2be2', 'microclimate': '#c77700', 'outdoor': '#138a4c', 'alerts': 'var(--accent)', 'places': '#e8301f', 'usual': '#c77700', 'celestial': '#5a3df0', 'world': 'var(--rain)', 'notes': '#138a4c', 'sounds': '#8a2be2' };
 export function More() {
   const [q, setQ] = useState(''), hit = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase()), groups = GROUPS.map(([t, l]) => [t, l.filter((x) => hit(`${x[2]} ${x[3]}`))] as const).filter(([, l]) => l.length);
   return (
     <>
-      <header className="head"><h1 style={{ marginTop: 8 }}>Everything</h1></header>
+      <h2 style={{ margin: '30px 4px 12px' }}>All pages</h2>
       <label className="search" style={{ background: 'var(--surface)', marginBottom: 22 }}><Search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hay fever, washing, stars" aria-label="Find a page" /></label>
-      <div className="cols">{groups.map(([title, list]) => <div key={title} style={{ marginBottom: 22 }}><Card title={title}>{list.map(([id, I, name, sub]) => <Row key={id} icon={I} title={name} sub={sub} href={`#${id}`} />)}</Card></div>)}</div>
+      <div className="cols">{groups.map(([title, list]) => <div key={title} style={{ marginBottom: 22 }}><Card title={title}>{list.map(([id, I, name, sub]) => <Row key={id} icon={I} hue={HUE[id]} title={name} sub={sub} href={`#${id}`} />)}</Card></div>)}</div>
       {!groups.length && <p className="note">Nothing here for “{q}”. Try a shorter word.</p>}
     </>
   );
@@ -60,7 +64,17 @@ export function Alerts({ weather, wind }: PageProps) {
 }
 
 const START = POPULAR_LOCATIONS.filter((l) => ['edi', 'man', 'nyc', 'tok'].includes(String(l.id))), same = (a: LocationData, b: LocationData) => Math.abs(a.latitude - b.latitude) < 0.05 && Math.abs(a.longitude - b.longitude) < 0.05;
-export function Places({ weather, unit, choose }: PageProps) {
+/** Two towns against each other. The bars grow from the middle, so the longer side wins. */
+function Versus({ weather, saved, seen, unit, wind }: { weather: WeatherData; saved: LocationData[]; seen: Record<string, CityNow | null> } & Pick2) {
+  const [id, setId] = useState(String(saved[0]?.id)), other = saved.find((l) => String(l.id) === id) ?? saved[0], v = other && seen[other.id], c = weather.current;
+  if (!other) return null;
+  const lines: [string, number, number, (n: number) => string, (n: number) => string, number, number][] = v ? [['Temperature', c.temperature, v.temp, (n) => temp(n, unit), heat, -10, 38], ['Feels like', c.apparentTemperature, v.feels, (n) => temp(n, unit), heat, -10, 38], ['Rain today', weather.daily[0]?.precipitationSum ?? 0, v.rain, mm, () => 'var(--rain)', 0, 15], ['Wind', c.windSpeed, v.wind, (n) => speed(n, wind), () => 'var(--wind)', 0, 60], ['Cloud', c.cloudCover, v.cloud, (n) => `${Math.round(n)}%`, () => 'var(--cloud-deep)', 0, 100], ['Humidity', c.relativeHumidity, v.damp, (n) => `${Math.round(n)}%`, () => '#5a3df0', 0, 100]] : [];
+  const w = (n: number, lo: number, hi: number) => `${n <= lo ? 0 : Math.max(3, Math.min(100, ((n - lo) / (hi - lo)) * 100))}%`;
+  return <Card title="Side by side"><div style={{ padding: 6 }}><Pick label="Compare with" value={String(other.id)} options={saved.map((l) => [String(l.id), l.name])} onPick={setId} /></div>
+    {v ? <><p className="versus-names"><b>{weather.location.name}</b><b>{other.name}</b></p><ul className="versus">{lines.map(([n, a, b, f, hue, lo, hi]) => <li key={n}><b>{f(a)}</b><small>{n}</small><b>{f(b)}</b><i style={{ '--w': w(a, lo, hi), background: hue(a) } as React.CSSProperties} /><i style={{ '--w': w(b, lo, hi), background: hue(b) } as React.CSSProperties} /></li>)}</ul></> : <Missing what={other.name} v={v} />}</Card>;
+}
+type Pick2 = { unit: PageProps['unit']; wind: PageProps['wind'] };
+export function Places({ weather, unit, wind, choose }: PageProps) {
   const [saved, save] = useSaved<LocationData[]>('aether_pinned_postcards', START), [seen, setSeen] = useState<Record<string, CityNow | null>>({}), [edit, setEdit] = useState(false), key = saved.map((l) => l.id).join();
   useEffect(() => { let live = true; saved.forEach((l) => cityNow(l).then((v) => live && setSeen((s) => ({ ...s, [l.id]: v })))); return () => { live = false; }; }, [key]);
   const here = weather.current.temperature, list = saved.filter((l) => !same(l, weather.location)), add = (l: LocationData) => { if (!saved.some((s) => same(s, l))) save([l, ...saved].slice(0, 12)); };
@@ -73,6 +87,7 @@ export function Places({ weather, unit, choose }: PageProps) {
           {!list.length && <p className="note pad">No other places yet. Add one to compare it with {weather.location.name}.</p>}
         </Card>
         <Card title="Add a place"><div style={{ padding: 6 }}><PlaceField label="Add a place" onPick={add} /></div>{!saved.some((s) => same(s, weather.location)) && <div className="pair"><button type="button" className="btn quiet" onClick={() => add(weather.location)}>Save {weather.location.name}</button></div>}</Card>
+        {list.length > 0 && <Versus {...{ weather, saved: list, seen, unit, wind }} />}
       </div>
     </>
   );

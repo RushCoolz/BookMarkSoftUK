@@ -15,10 +15,15 @@ async function json(url: string) {
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-export interface CityNow { temp: number; code: number; day: number; zone: string }
+export interface CityNow { temp: number; code: number; day: number; zone: string; feels: number; damp: number; wind: number; rain: number; cloud: number }
 export async function cityNow(l: LocationData): Promise<CityNow | null> {
-  const d = await json(`${FORECAST}?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,weather_code,is_day&timezone=auto`);
-  return num(d?.current?.temperature_2m) ? { temp: d.current.temperature_2m, code: d.current.weather_code, day: d.current.is_day, zone: d.timezone } : null;
+  const d = await json(`${FORECAST}?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,cloud_cover&daily=precipitation_sum&forecast_days=1&timezone=auto`), c = d?.current;
+  return num(c?.temperature_2m) ? { temp: c.temperature_2m, code: c.weather_code, day: c.is_day, zone: d.timezone, feels: c.apparent_temperature, damp: c.relative_humidity_2m, wind: c.wind_speed_10m, cloud: c.cloud_cover, rain: d.daily?.precipitation_sum?.[0] ?? 0 } : null;
+}
+/** Rain in millimetres for each of the next eight quarters of an hour. */
+export async function soon(lat: number, lon: number): Promise<number[] | null> {
+  const r = (await json(`${FORECAST}?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=8&timezone=auto`))?.minutely_15?.precipitation;
+  return Array.isArray(r) && r.length === 8 && r.every(num) ? r : null;
 }
 
 export interface Usual { max: number; years: { year: number; max: number }[] }
@@ -34,14 +39,14 @@ export async function usual(lat: number, lon: number, date: string): Promise<Usu
   return years.length >= 3 ? { max: years.reduce((s, y) => s + y.max, 0) / years.length, years } : null;
 }
 
-export interface GridPoint { lat: number; lon: number; height: number | null; rain: number[]; temp: number[]; wind: number[] }
+export interface GridPoint { lat: number; lon: number; height: number | null; rain: number[]; temp: number[]; wind: number[]; from: number[]; cloud: number[]; code: number[] }
 export async function rainGrid(points: { lat: number; lon: number }[]): Promise<{ times: string[]; points: GridPoint[] } | null> {
-  const d = await json(`${FORECAST}?latitude=${points.map((p) => p.lat.toFixed(3))}&longitude=${points.map((p) => p.lon.toFixed(3))}&hourly=precipitation,temperature_2m,wind_speed_10m&forecast_hours=24&timezone=GMT`);
+  const d = await json(`${FORECAST}?latitude=${points.map((p) => p.lat.toFixed(3))}&longitude=${points.map((p) => p.lon.toFixed(3))}&hourly=precipitation,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code&forecast_hours=24&timezone=GMT`);
   const list = Array.isArray(d) ? d : d ? [d] : [];
   if (list.length !== points.length || !list[0]?.hourly) return null;
   return {
     times: list[0].hourly.time,
-    points: list.map((x: any, i: number) => ({ ...points[i], height: num(x.elevation) ? x.elevation : null, rain: x.hourly.precipitation, temp: x.hourly.temperature_2m, wind: x.hourly.wind_speed_10m })),
+    points: list.map((x: any, i: number) => ({ ...points[i], height: num(x.elevation) ? x.elevation : null, rain: x.hourly.precipitation, temp: x.hourly.temperature_2m, wind: x.hourly.wind_speed_10m, from: x.hourly.wind_direction_10m, cloud: x.hourly.cloud_cover, code: x.hourly.weather_code })),
   };
 }
 

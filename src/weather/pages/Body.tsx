@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { dayName, at, gap, garment, garmentName, temp } from '../plain';
 import { usual } from '../data';
+import { heat } from '../live';
 import { dayWord, outfit, pressureTrend } from '../plan';
 import { Card, Head, Missing, PageProps, Pick, Row, Slide, Spark, Stat, Tone, useReading } from '../ui';
 
@@ -22,8 +23,8 @@ export function Wear({ now, weather, hour, setHour, unit }: PageProps) {
   );
 }
 
-const level = (v: number) => (v > 50 ? 3 : v > 25 ? 2 : v > 10 ? 1 : 0), said = ['Low', 'Moderate', 'High', 'Very high'], tones: Tone[] = ['good', 'mid', 'bad', 'bad'];
-const air = (v: number): [string, string, Tone] => v <= 20 ? ['Clean', 'Nothing to worry about.', 'good'] : v <= 40 ? ['Fine', 'Good enough for anything outside.', 'good'] : v <= 60 ? ['So-so', 'You may notice it if your lungs are sensitive.', 'mid'] : v <= 80 ? ['Poor', 'Take it easy outside if you have asthma.', 'bad'] : ['Bad', 'Keep hard exercise indoors today.', 'bad'];
+export const level = (v: number) => (v > 50 ? 3 : v > 25 ? 2 : v > 10 ? 1 : 0), said = ['Low', 'Moderate', 'High', 'Very high'], tones: Tone[] = ['good', 'mid', 'bad', 'bad'];
+export const air = (v: number): [string, string, Tone] => v <= 20 ? ['Clean', 'Nothing to worry about.', 'good'] : v <= 40 ? ['Fine', 'Good enough for anything outside.', 'good'] : v <= 60 ? ['So-so', 'You may notice it if your lungs are sensitive.', 'mid'] : v <= 80 ? ['Poor', 'Take it easy outside if you have asthma.', 'bad'] : ['Bad', 'Keep hard exercise indoors today.', 'bad'];
 export function Air({ now, hour, weather }: PageProps) {
   const a = now.airQuality, uv = Math.max(...weather.hourly.slice(0, 24).map((h) => h.uvIndex)), peak = weather.hourly.slice(0, 24).find((h) => h.uvIndex === uv), [skin, setSkin] = useState(2);
   if (!a) return <><Head title="Air and pollen" /><Card><p className="note pad">The air quality service did not reply for {now.location.name}. Try again in a few minutes.</p></Card></>;
@@ -35,7 +36,7 @@ export function Air({ now, hour, weather }: PageProps) {
       <Head title="Air and pollen">{hour ? 'Measured now, not at the hour you chose. ' : ''}{line}</Head>
       <div className="cols">
         <div>
-          <Card><p className="say2"><b className={tone}>{word}</b>, {Math.round(a.europeanAqi)} on the air quality index.</p><div className="scale"><i className="on" style={{ left: `${Math.min(100, a.europeanAqi)}%` }} /></div><p className="note pad" style={{ paddingTop: 0 }}>Under 20 is clean. Over 80 is bad.</p></Card>
+          <Card><p className="say2"><b className={tone}>{word}</b>, {Math.round(a.europeanAqi)} on the air quality index.</p><div className="scale airy"><i className="on" style={{ left: `${Math.min(100, a.europeanAqi)}%` }} /></div><p className="note pad" style={{ paddingTop: 0 }}>Under 20 is clean. Over 80 is bad.</p></Card>
           <Card title="Pollen">{pollen.every((p) => p.v === null) ? <p className="note pad">Pollen is only measured in Europe, and only in season, so there is no figure for {now.location.name}.</p> : pollen.map((p) => <Row key={p.name} art={p.art} title={p.name} end={p.v === null ? 'No figure' : said[level(p.v)]} endSub={p.v === null ? undefined : `${Math.round(p.v)} grains per m³`} tone={p.v === null ? undefined : tones[level(p.v)]} />)}</Card>
         </div>
         <div>
@@ -51,7 +52,7 @@ export function Pressure({ weather }: PageProps) {
   const p = pressureTrend(weather), low = p.list.indexOf(Math.min(...p.list));
   return (
     <>
-      <Head title="Pressure and headaches">Fast changes in air pressure bother some people with migraine or sore joints.</Head>
+      <Head title="Headaches and pressure">Fast changes in air pressure bother some people with migraine or sore joints.</Head>
       <div className="cols"><Card><p className="say2">{p.strong ? <>Pressure {p.most < 0 ? 'falls' : 'rises'} by {Math.abs(p.most).toFixed(0)} hPa in the six hours before {p.until && at(p.until)}. If that bothers you, plan for it.</> : 'No fast change in the next 24 hours.'}</p><Spark values={p.list} mark={low} /></Card>
         <section className="block stats"><Stat name="Now">{p.now} hPa</Stat><Stat name="Lowest" note={low ? at(weather.hourly[low].time) : 'now'}>{Math.round(p.list[low])} hPa</Stat><Stat name="Biggest change" note="in any six hours">{p.most > 0 ? '+' : ''}{p.most.toFixed(1)} hPa</Stat><Stat name="Humidity">{Math.round(weather.current.relativeHumidity)}%</Stat></section></div>
       <p className="note">This is not medical advice. Not everyone feels pressure.</p>
@@ -67,7 +68,7 @@ export function Usual({ weather, unit }: PageProps) {
   return (
     <>
       <Head title="Compared with usual">Every {day} in {l.name} for the last {u.years.length} years.</Head>
-      <div className="cols"><Card><p className="say2">{Math.abs(d) < 0.8 ? 'Today is about as warm as usual.' : `Today is ${gap(d, unit)}° ${d > 0 ? 'warmer' : 'colder'} than usual.`}</p><div className="scale" role="img" aria-label={`From ${temp(lo, unit)} to ${temp(hi, unit)}. Today ${temp(t.temperatureMax, unit)}.`}>{u.years.map((y) => <i key={y.year} style={{ left: x(y.max) }} />)}<i className="on" style={{ left: x(t.temperatureMax) }} /></div><p className="note pad" style={{ paddingTop: 0, display: 'flex', justifyContent: 'space-between', maxWidth: 'none' }}><span>{temp(lo, unit)}</span><span>Orange is today</span><span>{temp(hi, unit)}</span></p></Card>
+      <div className="cols"><Card><p className="say2">{Math.abs(d) < 0.8 ? 'Today is about as warm as usual.' : `Today is ${gap(d, unit)}° ${d > 0 ? 'warmer' : 'colder'} than usual.`}</p><div className="scale" role="img" aria-label={`From ${temp(lo, unit)} to ${temp(hi, unit)}. Today ${temp(t.temperatureMax, unit)}.`}>{u.years.map((y) => <i key={y.year} style={{ left: x(y.max), background: heat(y.max) }} />)}<i className="on" style={{ left: x(t.temperatureMax), background: heat(t.temperatureMax) }} /></div><p className="note pad" style={{ paddingTop: 0, display: 'flex', justifyContent: 'space-between', maxWidth: 'none' }}><span>{temp(lo, unit)}</span><span>The big one is today</span><span>{temp(hi, unit)}</span></p></Card>
         <Card>{[...u.years].reverse().map((y) => <Row key={y.year} title={y.year} sub={dayName(`${y.year}${t.date.slice(4)}`)} end={temp(y.max, unit)} />)}</Card></div>
     </>
   );
