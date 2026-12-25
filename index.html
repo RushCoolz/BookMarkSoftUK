@@ -2,41 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>BookMarkSoft Weather</title>
-    <meta name="description" content="What to wear, when it rains and how hard it blows, hung on a washing line. For any town or UK postcode." />
-    <meta property="og:title" content="BookMarkSoft Weather" />
-    <meta property="og:description" content="What to wear, when it rains and how hard it blows, hung on a washing line. For any town or UK postcode." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-adsense-account" content="ca-pub-4257357969102087" />
+    <title>AETHER ATMOS - Planetary Weather &amp; Lifestyle Intelligence</title>
+    <meta name="description" content="Hyperlocal weather search, dynamic Doppler radar maps, hourly &amp; 10-day outlooks, pollen &amp; UV indices, transit delay feeds, and event planning intelligence." />
+    <meta property="og:title" content="AETHER ATMOS - Planetary Weather &amp; Lifestyle Intelligence" />
+    <meta property="og:description" content="Hyperlocal weather search, dynamic Doppler radar maps, hourly &amp; 10-day outlooks, pollen &amp; UV indices, transit delay feeds, and event planning intelligence." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="BookMarkSoft Weather" />
+    <meta property="og:site_name" content="AETHER ATMOS" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BookMarkSoft Weather" />
-    <meta name="twitter:description" content="What to wear, when it rains and how hard it blows, hung on a washing line. For any town or UK postcode." />
+    <meta name="twitter:title" content="AETHER ATMOS - Planetary Weather &amp; Lifestyle Intelligence" />
+    <meta name="twitter:description" content="Hyperlocal weather search, dynamic Doppler radar maps, hourly &amp; 10-day outlooks, pollen &amp; UV indices, transit delay feeds, and event planning intelligence." />
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%235b1fff' d='M0 0h32v32H0z'/><path fill='%23fff' d='M0 5h32v2H0z'/><path fill='%23ffd400' d='M11 6h10l7 5-3 5-3-1.500V28H10V14.500L7 16l-3-5z'/></svg>" />
-    <meta name="theme-color" content="#5b1fff" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.93 4.93 1.41 1.41'/><path d='m17.66 17.66 1.41 1.41'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.34 17.66-1.41 1.41'/><path d='m19.07 4.93-1.41 1.41'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "BookMarkSoft Weather",
+      "name": "AETHER ATMOS",
       "applicationCategory": "WeatherApplication",
       "operatingSystem": "All",
-      "description": "What to wear, when it rains and how hard it blows, for any town or UK postcode."
+      "description": "Hyperlocal global weather search, animated Doppler radar, pollen and air quality indices, road commuter transit warnings, and outdoor event planning intelligence."
     }
     </script>
 
     <script>
-      try { if (localStorage.getItem('bookmarksoft_ground') === 'black') document.documentElement.classList.add('black'); } catch (e) {}
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
     </script>
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="w-full min-h-screen m-0 p-0 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
+    <div id="root" class="w-full min-h-screen flex flex-col"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
