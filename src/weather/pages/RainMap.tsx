@@ -49,7 +49,7 @@ export function RainMap({ weather, hour, unit, wind }: PageProps) {
   const [picked, setPicked] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false), field = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), clock = useRef(t);
   clock.current = t;
-  useEffect(() => { let live = true; atlas().then((a) => live && setLand(a)); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; atlas().then((a) => live && setLand(a), () => { /* no coastlines without internet, the weather still shows */ }); return () => { live = false; }; }, []);
   useEffect(() => {
     const f = () => setTall(innerHeight), k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false); };
     f(); addEventListener('resize', f); if (big) { addEventListener('keydown', k); document.documentElement.style.overflow = 'hidden'; }

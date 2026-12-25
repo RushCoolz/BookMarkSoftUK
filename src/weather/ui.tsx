@@ -10,6 +10,8 @@ export { skyIcon, still } from './live';
 export type Icon = React.ComponentType<{ className?: string }>;
 
 export interface PageProps {
+  /** Opens the field for a question. */
+  ask: () => void;
   /** The weather at the chosen hour. */
   now: WeatherData;
   /** The weather as it was loaded, so hours count from the real present. */
@@ -93,10 +95,10 @@ export function PlaceField({ label, onPick, autoFocus }: { label: string; onPick
   );
 }
 
-/** Loads one extra reading. undefined is still loading, null is no answer. */
-export function useReading<T>(load: () => Promise<T | null>, deps: unknown[]): T | null | undefined {
+/** Loads one extra reading. undefined is still loading, null is no answer. With hold, the last answer stays until there is a new one. */
+export function useReading<T>(load: () => Promise<T | null>, deps: unknown[], hold = false): T | null | undefined {
   const [v, set] = useState<T | null>();
-  useEffect(() => { let live = true; set(undefined); load().then((r) => live && set(r)); return () => { live = false; }; }, deps);
+  useEffect(() => { let live = true; if (!hold) set(undefined); load().then((r) => live && (r || !hold) && set(r)); return () => { live = false; }; }, deps);
   return v;
 }
 export const Missing = ({ what, v }: { what: string; v: unknown }) => <p className="note pad">{v === undefined ? `Getting ${what}.` : `There is no answer for ${what} right now. Try again in a few minutes.`}</p>;

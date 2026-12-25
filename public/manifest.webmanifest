@@ -1,0 +1,13 @@
+{
+  "id": "/", "name": "BookMarkSoft Weather", "short_name": "Weather", "description": "What to wear, when it rains, and the best hour for the things you do.",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "lang": "en-GB", "categories": ["weather"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Rain map", "url": "./#radar", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Your day", "url": "./#plan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

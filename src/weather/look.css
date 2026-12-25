@@ -106,6 +106,13 @@ svg.lucide { width: 20px; height: 20px; stroke-width: 1.6; flex: none; }
 .pick { position: relative; display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--soft); border-radius: 99px; padding: 4px; }
 .pick > :is(button, a), .over span { flex: none; padding: 0 15px; border-radius: 99px; font-size: 14px; color: var(--muted); position: relative; display: grid; place-items: center; }
 .over { position: absolute; inset: 0 auto 0 0; display: flex; padding: 4px; background: var(--inverse); pointer-events: none; clip-path: inset(4px 100% 4px 0); transition: clip-path .42s var(--glide); } .over span { color: var(--on-inverse); }
+.ask { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 440px; min-height: 48px; margin: 14px 0 10px; padding: 0 18px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 16px; text-align: left; } .ask svg { width: 19px; flex: none; }
+.reply:empty { display: none; } .reply > div { animation: arrive .4s var(--glide); } .reply .say { padding: 0 4px; } .why { color: var(--muted); font-size: 16px; line-height: 1.4; padding: 0 4px; margin: 4px 0 0; }
+.acts { display: flex; gap: 8px; margin-top: 16px; } @keyframes arrive { from { opacity: 0; translate: 0 10px; } }
+.try { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; } .try button { min-height: 44px; padding: 8px 16px; border-radius: 99px; background: var(--surface); text-align: left; }
+.offline { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; margin-top: 12px; border-radius: 18px; background: var(--surface); text-align: left; font-size: 15px; } .offline svg { width: 19px; flex: none; } .offline span { flex: 1; min-width: 0; } .offline b { margin-left: auto; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.voices { display: grid; gap: 5px; padding: 4px 12px 10px; } .voices > div { display: grid; grid-template-columns: 70px 1fr; align-items: center; font-size: 13px; color: var(--muted); } .voices p { display: flex; gap: 2px; margin: 0; }
+.voices i { flex: 1; height: 18px; border-radius: 4px; background: color-mix(in srgb, var(--rain) calc(var(--r) * 100%), var(--soft)); transition: scale .35s var(--give), background .3s; } .voices i.on { box-shadow: 0 0 0 1.5px var(--ink); } .voices i.none { opacity: .3; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 20px; border-radius: 99px; background: var(--inverse); color: var(--on-inverse); }
 .btn.quiet { background: var(--soft); color: var(--ink); }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 8px 6px 6px; }
@@ -195,3 +202,5 @@ footer { margin: 34px 4px 0; color: var(--muted); font-size: 13px; } .link { tex
 .pick > :is(button, a), .more, .link { min-height: 44px; }
 .more, .link { display: inline-flex; align-items: center; }
 .slide input { min-height: 44px; }
+.about .card { padding: 14px 16px; } .about .card p { margin: 0; line-height: 1.45; max-width: 62ch; } .about .card p + p { margin-top: 10px; }
+.about ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; } .about small { display: block; color: var(--muted); font-size: 13px; } .about .link { display: inline-block; padding: 4px 0; } footer .link { display: inline-block; }
